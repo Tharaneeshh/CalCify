@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Calcify — an independent, tactile desk calculator web application built with HTML5, CSS3, and Vanilla JavaScript." />
+  <meta name="theme-color" content="#e6e2da" />
+  <title>Calcify — Desk Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1917'/%3E%3Cpath d='M42 20.5a15.5 15.5 0 1 0 0 23' fill='none' stroke='%23f7f5f0' stroke-width='7' stroke-linecap='square'/%3E%3Crect x='39' y='28' width='9' height='9' rx='2' fill='%23dc4a2d'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="studio">
+    <div class="workspace" id="workspace">
+      <!-- Instrument Chassis -->
+      <section class="calc-chassis" aria-label="Calcify calculator">
+        <!-- Header / Nameplate -->
+        <header class="nameplate">
+          <div class="brand" aria-label="Calcify">
+            <svg class="brand-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="36" height="36" rx="8" fill="#1C1917" />
+              <path d="M23.5 11.4a8.6 8.6 0 1 0 0 13.2" stroke="#F7F5F0" stroke-width="3.6" stroke-linecap="square" />
+              <rect x="22" y="15.5" width="5" height="5" rx="1" fill="#DC4A2D" />
+            </svg>
+            <div class="brand-identity">
+              <h1 class="brand-name">Calcify</h1>
+            </div>
+          </div>
+
+          <div class="header-controls">
+            <button
+              type="button"
+              class="tool-btn history-toggle-btn"
+              id="historyToggleBtn"
+              aria-label="Open calculation history"
+              aria-controls="historyPanel"
+              aria-expanded="false"
+              title="Calculation history"
+            >
+              <svg class="history-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l4 2"></path>
+              </svg>
+              <span>History</span>
+              <span class="history-badge" id="historyBadge" hidden>0</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Recessed LCD Display -->
+        <div class="display-bezel">
+          <div class="display" id="display" role="region" aria-label="Calculation display">
+            <div class="display-top">
+              <div class="status-group" aria-hidden="true">
+                <span class="status-led" id="statusLed"></span>
+                <span class="operator-pill" id="operatorPill" hidden></span>
+              </div>
+              <div class="expression" id="expression" aria-live="off">&nbsp;</div>
+            </div>
+            <div class="result-wrapper" id="resultWrapper">
+              <output class="result" id="result" aria-live="polite" aria-atomic="true">0</output>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Instrument Keypad -->
+        <div class="keypad" id="keypad" role="group" aria-label="Calculator keypad">
+          <!-- Recessed Slim Utility Strip -->
+          <div class="utility-strip" role="group" aria-label="Utility keys">
+            <button type="button" class="key key-util key-clear" data-action="clear" data-key="Escape" aria-label="All Clear">
+              <span class="key-label">AC</span>
+            </button>
+            <button type="button" class="key key-util" data-action="delete" data-key="Backspace" aria-label="Delete last digit">
+              <svg class="key-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 5H9l-7 7 7 7h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"></path>
+                <path d="M16.5 9.5l-5 5"></path>
+                <path d="M11.5 9.5l5 5"></path>
+              </svg>
+              <span class="key-micro">DEL</span>
+            </button>
+            <button type="button" class="key key-util" data-action="sign" data-key="n" aria-label="Toggle positive or negative" title="Toggle sign (N or F9)">
+              <span class="key-label">+/−</span>
+            </button>
+            <button type="button" class="key key-util" data-action="percent" data-key="%" aria-label="Percent">
+              <span class="key-label">%</span>
+            </button>
+          </div>
+
+          <!-- Primary 4x4 Matrix + Double-Wide Zero -->
+          <div class="key-matrix">
+            <!-- Row 1 -->
+            <button type="button" class="key key-num" data-action="number" data-value="7" data-key="7">
+              <span>7</span>
+            </button>
+            <button type="button" class="key key-num" data-action="number" data-value="8" data-key="8">
+              <span>8</span>
+            </button>
+            <button type="button" class="key key-num" data-action="number" data-value="9" data-key="9">
+              <span>9</span>
+            </button>
+            <button type="button" class="key key-op" data-action="operator" data-value="/" data-key="/" aria-label="Divide">
+              <span>÷</span>
+            </button>
+
+            <!-- Row 2 -->
+            <button type="button" class="key key-num" data-action="number" data-value="4" data-key="4">
+              <span>4</span>
+            </button>
+            <button type="button" class="key key-num" data-action="number" data-value="5" data-key="5">
+              <span>5</span>
+            </button>
+            <button type="button" class="key key-num" data-action="number" data-value="6" data-key="6">
+              <span>6</span>
+            </button>
+            <button type="button" class="key key-op" data-action="operator" data-value="*" data-key="*" aria-label="Multiply">
+              <span>×</span>
+            </button>
+
+            <!-- Row 3 -->
+            <button type="button" class="key key-num" data-action="number" data-value="1" data-key="1">
+              <span>1</span>
+            </button>
+            <button type="button" class="key key-num" data-action="number" data-value="2" data-key="2">
+              <span>2</span>
+            </button>
+            <button type="button" class="key key-num" data-action="number" data-value="3" data-key="3">
+              <span>3</span>
+            </button>
+            <button type="button" class="key key-op" data-action="operator" data-value="-" data-key="-" aria-label="Subtract">
+              <span>−</span>
+            </button>
+
+            <!-- Row 4 (0, Decimal, Add, Equals) -->
+            <button type="button" class="key key-num" data-action="number" data-value="0" data-key="0">
+              <span>0</span>
+            </button>
+            <button type="button" class="key key-num" data-action="decimal" data-key="." aria-label="Decimal point">
+              <span>.</span>
+            </button>
+            <button type="button" class="key key-op" data-action="operator" data-value="+" data-key="+" aria-label="Add">
+              <span>+</span>
+            </button>
+            <button type="button" class="key key-equals" data-action="equals" data-key="Enter" aria-label="Equals">
+              <span>=</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle Hardware Legend -->
+        <footer class="key-legend" aria-hidden="true">
+          <span><kbd>0-9</kbd> Digits</span>
+          <span><kbd>Enter</kbd> Equal</span>
+          <span><kbd>Esc</kbd> Clear</span>
+          <span><kbd>N</kbd> Sign</span>
+        </footer>
+      </section>
+
+      <!-- Calculation History Panel -->
+      <aside class="tape-panel" id="historyPanel" aria-label="Calculation history">
+        <header class="tape-header">
+          <div class="tape-title-group">
+            <h2 class="tape-title">History</h2>
+            <span class="history-count" id="historyCount">0</span>
+          </div>
+
+          <div class="tape-actions">
+            <button
+              type="button"
+              class="clear-history-btn"
+              id="clearHistoryBtn"
+              aria-label="Clear calculation history"
+              disabled
+            >
+              Clear History
+            </button>
+            <button
+              type="button"
+              class="tape-close-btn"
+              id="historyCloseBtn"
+              aria-label="Close history panel"
+              title="Close history"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="tape-body" id="historyBody">
+          <div class="history-empty" id="historyEmpty">
+            <p class="empty-index">00</p>
+            <p class="empty-title">No history yet</p>
+            <p class="empty-subtitle">Your previous calculations appear here. Click any entry to reuse its result.</p>
+          </div>
+
+          <ul class="history-list" id="historyList" aria-label="Past calculations"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Mobile Sheet Backdrop -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+  <!-- Minimal Status Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
